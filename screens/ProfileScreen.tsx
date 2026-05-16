@@ -139,7 +139,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
         <Animated.View style={styles.logoutContainer}>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
             <Text style={styles.logoutIcon}>🚪</Text>
-            <Text style={styles.logoutText}>Log Out</Text>
+            <Text style={styles.logoutText}>LogOut</Text>
           </TouchableOpacity>
         </Animated.View>
       </View>

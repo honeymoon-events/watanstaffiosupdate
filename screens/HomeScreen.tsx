@@ -668,69 +668,67 @@ const HomeScreen = ({ navigation, route }: any) => {
         </Pressable>
       </Animated.View>
 
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.greetingText} numberOfLines={1} ellipsizeMode="tail">
-            {greeting}, {getFirstName(staffData?.full_name)} 👋
-          </Text>
-          <View style={styles.locationBadge}>
-            <Text style={{ fontSize: 12, marginRight: 4 }}>📍</Text>
-            <Text style={styles.locationText} numberOfLines={1}>{currentLocation}</Text>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.greetingText} numberOfLines={1} ellipsizeMode="tail">
+              {greeting}, {getFirstName(staffData?.full_name)} 👋
+            </Text>
+            <View style={styles.locationBadge}>
+              <Text style={{ fontSize: 12, marginRight: 4 }}>📍</Text>
+              <Text style={styles.locationText} numberOfLines={1}>{currentLocation}</Text>
+            </View>
+          </View>
+          <View style={styles.headerIcons}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => navigation.navigate('Notification')}
+            >
+              <Text style={{ fontSize: 20 }}>🔔</Text>
+              {unreadCount > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate('Profile', { staff: staffData })}>
+              {staffData?.profile_image ? (
+                <Image
+                  source={{ uri: staffData.profile_image }}
+                  style={styles.avatar}
+                />
+              ) : (
+                <View style={[styles.avatar, { backgroundColor: '#D0B079', alignItems: 'center', justifyContent: 'center' }]}> 
+                  <Text style={{ color: 'white', fontWeight: 'bold' }}>{staffData?.full_name?.charAt(0)}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
           </View>
         </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => navigation.navigate('Notification')}
-          >
-            <Text style={{ fontSize: 20 }}>🔔</Text>
-            {unreadCount > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('Profile', { staff: staffData })}>
-            {staffData?.profile_image ? (
-              <Image
-                source={{ uri: staffData.profile_image }}
-                style={styles.avatar}
-              />
-            ) : (
-              <View style={[styles.avatar, { backgroundColor: '#D0B079', alignItems: 'center', justifyContent: 'center' }]}>
-                <Text style={{ color: 'white', fontWeight: 'bold' }}>{staffData?.full_name?.charAt(0)}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
 
-      <Animated.View>
-        <LinearGradient colors={['#D0B079', '#B8965E']} style={styles.shiftCard}>
-          <View style={styles.shiftHeader}>
-            <View style={styles.todayBadge}>
-              <Text style={styles.todayText}>Today, {formatDate(currentDate)}</Text>
+        <Animated.View style={styles.shiftCardWrapper}>
+          <View style={styles.shiftCard}>
+            <View style={styles.shiftHeader}>
+              <View style={styles.todayBadge}>
+                <Text style={styles.todayText}>Today, {formatDate(currentDate)}</Text>
+              </View>
+              <View style={[styles.statusBadge, { backgroundColor: isClockedIn ? '#DCFCE7' : '#E2E8F0' }]}> 
+                <View style={[styles.statusDot, isClockedIn && { backgroundColor: '#10B981' }]} />
+                <Text style={[styles.statusText, { color: isClockedIn ? '#166534' : '#475569' }]}>{isClockedIn ? 'ON DUTY' : 'OFF DUTY'}</Text>
+              </View>
             </View>
-            <View style={[styles.statusBadge, { backgroundColor: isClockedIn ? '#10B981' : '#64748B' }]}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>{isClockedIn ? 'ON DUTY' : 'OFF DUTY'}</Text>
+
+            <View style={styles.shiftBody}>
+              <View style={styles.shiftInfoBlock}>
+                <Text style={styles.loginLabel}>{shiftLabel}</Text>
+                <Text style={styles.loginTime}>{shiftValue}</Text>
+              </View>
+              <View style={styles.shiftDetailBlock}>
+                <Text style={styles.startTimeLabel}>CLOCKED IN AT</Text>
+                <Text style={styles.startTimeValue}>{activeSession?.clock_in ? formatTime(activeSession.clock_in) : '--:-- --'}</Text>
+              </View>
             </View>
           </View>
-
-          <View style={styles.shiftMainSlim}>
-            <View>
-              <Text style={styles.loginLabelSlim}>{shiftLabel}</Text>
-              <Text style={styles.loginTimeSlim}>{shiftValue}</Text>
-            </View>
-            {isClockedIn && activeSession?.clock_in && (
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.startTimeLabel}>CLOCKED IN AT:</Text>
-                <Text style={styles.startTimeValue}>{formatTime(activeSession.clock_in)}</Text>
-              </View>
-            )}
-          </View>
-        </LinearGradient>
-      </Animated.View>
+        </Animated.View>
 
       <View style={styles.clockSection}>
         <View style={styles.clockCenterContainer}>
@@ -852,18 +850,21 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: -5, right: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'white', paddingHorizontal: 4 },
   badgeText: { color: 'white', fontSize: 10, fontWeight: '900' },
   avatar: { width: 40, height: 40, borderRadius: 10, borderWidth: 2, borderColor: 'white' },
-  shiftCard: { marginHorizontal: 20, borderRadius: 20, padding: 16, elevation: 6 },
-  shiftHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  todayBadge: { backgroundColor: 'rgba(255, 255, 255, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  todayText: { color: 'white', fontSize: 11, fontWeight: '600' },
-  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
-  statusDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: 'white', marginRight: 4 },
-  statusText: { color: 'white', fontSize: 11, fontWeight: '700' },
-  shiftMainSlim: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.15)' },
-  loginLabelSlim: { color: 'rgba(255, 255, 255, 0.9)', fontSize: 14, fontWeight: '600' },
-  loginTimeSlim: { color: 'white', fontSize: 20, fontWeight: '800' },
-  startTimeLabel: { color: 'rgba(255, 255, 255, 0.7)', fontSize: 10, fontWeight: '700' },
-  startTimeValue: { color: 'white', fontSize: 15, fontWeight: '700' },
+  shiftCardWrapper: { paddingHorizontal: 20, marginTop: 12 },
+  shiftCard: { backgroundColor: '#FFFFFF', marginHorizontal: 0, borderRadius: 24, padding: 22, elevation: 6, shadowColor: '#0F172A', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.06, shadowRadius: 22, borderWidth: 1, borderColor: '#E2E8F0' },
+  shiftHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
+  todayBadge: { backgroundColor: '#F8FAFC', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
+  todayText: { color: '#475569', fontSize: 12, fontWeight: '700' },
+  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#94A3B8', marginRight: 6 },
+  statusText: { color: '#475569', fontSize: 12, fontWeight: '700' },
+  shiftBody: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0' },
+  shiftInfoBlock: { flex: 1, paddingRight: 16 },
+  shiftDetailBlock: { alignItems: 'flex-end', minWidth: 120 },
+  loginLabel: { color: '#64748B', fontSize: 13, fontWeight: '700', marginBottom: 6, letterSpacing: 0.5 },
+  loginTime: { color: '#0F172A', fontSize: 28, fontWeight: '800', lineHeight: 36 },
+  startTimeLabel: { color: '#94A3B8', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
+  startTimeValue: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
   clockSection: { alignItems: 'center', paddingVertical: 15, flex: 1, justifyContent: 'center' },
   clockCenterContainer: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center' },
   rippleCircle: { position: 'absolute', width: 150, height: 150, borderRadius: 75, zIndex: -1, top: '50%', left: '50%', marginTop: -75, marginLeft: -75 },

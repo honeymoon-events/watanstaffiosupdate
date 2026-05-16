@@ -10,8 +10,8 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -29,7 +29,7 @@ const LoginScreen = ({ navigation }: any) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
-  
+
   // Alert State
   const [alertConfig, setAlertConfig] = useState<{
     visible: boolean;
@@ -60,7 +60,7 @@ const LoginScreen = ({ navigation }: any) => {
 
       if (result.status === 1 && result.data) {
         showAlert('Success', 'Login successful! Welcome back.', 'success');
-        
+
         // Save staff data and token to AsyncStorage
         const staffObj = result.data;
         await AsyncStorage.setItem('staffData', JSON.stringify(staffObj));
@@ -90,37 +90,42 @@ const LoginScreen = ({ navigation }: any) => {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 30 : 0}
+        style={styles.keyboardAvoiding}
       >
-        <LinearGradient
-          colors={['#D0B079', '#B8965E']}
-          style={[styles.headerBackground, { paddingTop: insets.top }]}
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View style={styles.headerContent}>
-            {/* Logo Wrapper */}
-            <Animated.View style={styles.logoWrapper}>
-              <Image 
-                source={require('../public/watanstafflogo.png')} 
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
-            </Animated.View>
+          <LinearGradient
+            colors={['#D0B079', '#B8965E']}
+            style={[styles.headerBackground, { paddingTop: insets.top, marginTop: -insets.top }]}
+          >
+            <View style={styles.headerContent}>
+              {/* Logo Wrapper */}
+              <Animated.View style={styles.logoWrapper}>
+                <Image
+                  source={require('../public/watanstafflogo.png')}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                />
+              </Animated.View>
 
-            {/* App Branding - Perfectly Centered */}
-            <Animated.View style={styles.brandingContainer}>
-              <View style={styles.titleRow}>
-                <Text style={{ fontSize: 24, marginRight: 8 }}>🕒</Text>
-                <Text style={styles.appName}>WatanStaff</Text>
-              </View>
-              <Text style={styles.appSubtitle}>Restaurant Staff Management</Text>
-            </Animated.View>
-          </View>
-        </LinearGradient>
+              {/* App Branding - Perfectly Centered */}
+              <Animated.View style={styles.brandingContainer}>
+                <View style={styles.titleRow}>
+                  <Text style={{ fontSize: 24, marginRight: 8 }}>🕒</Text>
+                  <Text style={styles.appName}>WatanStaff</Text>
+                </View>
+                <Text style={styles.appSubtitle}>Restaurant Staff Management</Text>
+              </Animated.View>
+            </View>
+          </LinearGradient>
 
-        {/* Login Card */}
-        <Animated.View 
-          style={styles.formContainer}
-        >
+          {/* Login Card */}
+          <Animated.View style={styles.formContainer}>
+
           <Text style={styles.welcomeTitle}>Sign in to your account</Text>
           <Text style={styles.welcomeSubtitle}>Enter your email and password</Text>
 
@@ -159,7 +164,7 @@ const LoginScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.row}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.rememberMe}
               onPress={() => setRememberMe(!rememberMe)}
             >
@@ -171,8 +176,8 @@ const LoginScreen = ({ navigation }: any) => {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity 
-            style={[styles.loginButton, loading && { opacity: 0.8 }]} 
+          <TouchableOpacity
+            style={[styles.loginButton, loading && { opacity: 0.8 }]}
             onPress={handleLogin}
             disabled={loading}
           >
@@ -183,6 +188,7 @@ const LoginScreen = ({ navigation }: any) => {
             )}
           </TouchableOpacity>
         </Animated.View>
+        </ScrollView>
       </KeyboardAvoidingView>
 
       <CustomAlert
@@ -201,17 +207,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
+  keyboardAvoiding: {
+    flex: 1,
+  },
+  scrollContainer: {
+    flexGrow: 1,
+    paddingBottom: 16,
+  },
   headerBackground: {
-    height: height * 0.45,
+    minHeight: height * 0.44,
     width: '100%',
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
+    paddingBottom: 58,
   },
   headerContent: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 60, // Give space for the card overlap
+    justifyContent: 'flex-start',
+    paddingTop: 14,
+    paddingBottom: 24, // Give space for the card overlap
   },
   logoWrapper: {
     width: 100,
@@ -226,14 +241,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 8,
-    marginBottom: 16,
+    marginBottom: 14,
   },
   logoImage: {
     width: '100%',
     height: '100%',
+    borderRadius: 16,
   },
   brandingContainer: {
     alignItems: 'center',
+    width: '100%',
   },
   titleRow: {
     flexDirection: 'row',
@@ -256,9 +273,11 @@ const styles = StyleSheet.create({
   formContainer: {
     backgroundColor: 'white',
     marginHorizontal: 24,
-    marginTop: -80, // Integrated overlap
+    marginTop: -62, // Integrated overlap
     borderRadius: 28,
-    padding: 28,
+    paddingHorizontal: 28,
+    paddingTop: 36,
+    paddingBottom: 34,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.15,
@@ -269,15 +288,15 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#1E293B',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   welcomeSubtitle: {
     fontSize: 14,
     color: '#64748B',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   inputGroup: {
-    marginBottom: 18,
+    marginBottom: 20,
   },
   label: {
     fontSize: 14,
@@ -303,12 +322,13 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#1E293B',
     fontSize: 16,
+    minHeight: 48,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 22,
   },
   rememberMe: {
     flexDirection: 'row',
@@ -346,6 +366,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 6,
+    marginTop: 6,
   },
   loginButtonText: {
     color: 'white',
